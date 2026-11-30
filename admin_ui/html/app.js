@@ -6,6 +6,7 @@ const groups = [
     { id: "Portainer.io", container: "portainer", name: "Containers Admin", note: "Portainer.io", ports: [9443], links: [[9443, "/", "Containers Admin", "https"]] },
     { id: "adminer", container: "dev-adminer", name: "Adminer", note: "SQL database administration", ports: [8088], links: [[8088, "/", "Open Adminer"]] },
     { id: "pgadmin", container: "dev-pgadmin", name: "pgAdmin", note: "PostgreSQL administration", ports: [5050], links: [[5050, "/", "Open pgAdmin"]] },
+    { id: "Mongodb Admin", container: "dev-mongodb", name: "Mongodb Admin", note: "Mongodb administration", ports: [8087], links: [[8087, "/", "Open Mongo Admin"]] },
     { id: "redis-insight", container: "dev-redis-insight", name: "Redis Insight", note: "Redis browser", ports: [5540], links: [[5540, "/", "Open Redis Insight"]] },
     { id: "kafka-ui", container: "dev-kafka-ui", name: "Kafka UI", note: "Kafka cluster administration", ports: [8082], links: [[8082, "/", "Open Kafka UI"]] },
     { id: "mailpit", container: "dev-mailpit", name: "Mailpit", note: "Captured email; SMTP on port 1025", ports: [8025, 1025], links: [[8025, "/", "Open inbox"]] },
@@ -72,7 +73,11 @@ const groups = [
     { id: "ddns-updater", container: "ddns-updater", name: "DDNS updater", note: "dynv6 dynamic DNS via ddclient; no web interface" },
     { id: "default-app", container: "default-app", name: "Default site", note: "Fallback static site; forward hostname to default-app:80 in NPM" },
     { id: "site1-app", container: "web-apps-site1-app-1", name: "Site 1", note: "Static site (2 replicas); forward to site1-app:80 in NPM" },
-    { id: "site2-app", container: "web-apps-site2-app-1", name: "Site 2", note: "Static site; forward to site2-app:80 in NPM" }
+    { id: "site2-app", container: "web-apps-site2-app-1", name: "Site 2", note: "Static site; forward to site2-app:80 in NPM" },
+    { id: "numtrainer", container: "numtrainer", name: "Number Trainer", note: "Spoken-number practice. Forward numtrainer.app to numtrainer:3000 on dev-network", ports: [3010], links: [[null, "https://numtrainer.app/", "numtrainer.app"], [3010, "/", "Open on :3010"]] },
+    { id: "ai-rag-ui", container: "ai-ui", name: "AI RAG", note: "Chat UI, stack ai_rag. Forward ai.allahwala.net to ai-ui:80 on dev-network. Azure OpenAI stays remote.", ports: [8096], links: [[null, "https://ai.allahwala.net/", "ai.allahwala.net"], [8096, "/", "Open on :8096"]] },
+    { id: "ai-rag-api", container: "ai-api", name: "AI RAG API", note: "API, stack ai_rag. Forward aiapi.allahwala.net to ai-api:8080 on dev-network. Database ai_rag on masood-hp:5432.", ports: [5051], links: [[null, "https://aiapi.allahwala.net/swagger/index.html", "aiapi.allahwala.net"], [5051, "/swagger/index.html", "Swagger"]] },
+    { id: "stocks-php", container: "php", name: "Stocks PHP", note: "Laravel API and Blade UI. Forward php.allahwala.net to php:80 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8097], links: [[null, "https://php.allahwala.net/", "php.allahwala.net"], [8097, "/", "Open on :8097"]] }
   ] },
   { name: "MyEyeRx", icon: "eyeglasses", services: [
     { id: "myeyerx-prod-web-1", container: "myeyerx-prod-web-1", name: "MyEyeRx prod UI 1", note: "Same-origin · NPM MyEyeRx.app / → myeyerx-prod-web:4080 · /api /up /rails → myeyerx-prod-api:4080" },

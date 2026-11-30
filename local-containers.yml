@@ -113,12 +113,18 @@ services:
     image: mariadb:11
     container_name: dev-mariadb
     restart: unless-stopped
+    mem_limit: 2g
+    memswap_limit: 2g
     logging: *default-logging
     command:
       - mariadbd
       - --general-log=ON
       - --general-log-file=/var/lib/mysql/audit.log
       - --log-output=FILE
+      - --innodb-buffer-pool-size=512M
+      - --innodb-buffer-pool-size-max=512M
+      - --tmp-table-size=64M
+      - --max-heap-table-size=64M
     ports:
       - "3306:3306"
     environment:

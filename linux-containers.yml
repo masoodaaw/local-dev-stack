@@ -197,6 +197,11 @@ services:
         target: /data/configdb
         bind:
           create_host_path: false
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5          
     networks:
       - dev-network
 
@@ -204,12 +209,18 @@ services:
     image: mariadb:11
     container_name: dev-mariadb
     restart: unless-stopped
+    mem_limit: 2g
+    memswap_limit: 2g
     logging: *default-logging
     command:
       - mariadbd
       - --general-log=ON
       - --general-log-file=/var/lib/mysql/audit.log
       - --log-output=FILE
+      - --innodb-buffer-pool-size=512M
+      - --innodb-buffer-pool-size-max=512M
+      - --tmp-table-size=64M
+      - --max-heap-table-size=64M
     ports:
       - "3306:3306"
     environment:
@@ -1123,6 +1134,26 @@ services:
     ports:
       - "1025:1025" # SMTP port
       - "8025:8025" # Web UI Dashboard
+    networks:
+      - dev-network
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    restart: unless-stopped
+    ports:
+      - "8087:8081"
+    environment:
+      # MongoDB connection details
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: secretpassword
+      ME_CONFIG_MONGODB_URL: mongodb://devuser:DevPassword123!@mongodb:27017/
+      # Web UI login credentials (Basic Auth)
+      ME_CONFIG_BASICAUTH_USERNAME: devuser
+      ME_CONFIG_BASICAUTH_PASSWORD: webpassword
+    depends_on:
+      mongodb:
+        condition: service_healthy
     networks:
       - dev-network
 
