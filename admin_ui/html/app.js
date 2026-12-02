@@ -76,8 +76,14 @@ const groups = [
     { id: "site2-app", container: "web-apps-site2-app-1", name: "Site 2", note: "Static site; forward to site2-app:80 in NPM" },
     { id: "numtrainer", container: "numtrainer", name: "Number Trainer", note: "Spoken-number practice. Forward numtrainer.app to numtrainer:3000 on dev-network", ports: [3010], links: [[null, "https://numtrainer.app/", "numtrainer.app"], [3010, "/", "Open on :3010"]] },
     { id: "ai-rag-ui", container: "ai-ui", name: "AI RAG", note: "Chat UI, stack ai_rag. Forward ai.allahwala.net to ai-ui:80 on dev-network. Azure OpenAI stays remote.", ports: [8096], links: [[null, "https://ai.allahwala.net/", "ai.allahwala.net"], [8096, "/", "Open on :8096"]] },
-    { id: "ai-rag-api", container: "ai-api", name: "AI RAG API", note: "API, stack ai_rag. Forward aiapi.allahwala.net to ai-api:8080 on dev-network. Database ai_rag on masood-hp:5432.", ports: [5051], links: [[null, "https://aiapi.allahwala.net/swagger/index.html", "aiapi.allahwala.net"], [5051, "/swagger/index.html", "Swagger"]] },
-    { id: "stocks-php", container: "php", name: "Stocks PHP", note: "Laravel API and Blade UI. Forward php.allahwala.net to php:80 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8097], links: [[null, "https://php.allahwala.net/", "php.allahwala.net"], [8097, "/", "Open on :8097"]] }
+    { id: "ai-rag-api", container: "ai-api", name: "AI RAG API", note: "API, stack ai_rag. Forward aiapi.allahwala.net to ai-api:8080 on dev-network. Database ai_rag on masood-hp:5432.", ports: [5051], links: [[null, "https://aiapi.allahwala.net/swagger/index.html", "aiapi.allahwala.net"], [5051, "/swagger/index.html", "Swagger"]] }
+  ] },
+  { name: "stocks apps", icon: "graph-up", services: [
+    { id: "stocks-php", container: "php-stock", host: "masood-hp", name: "Stocks PHP", note: "Laravel board. Forward php.allahwala.net to php-stock:80 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8097], links: [[null, "https://php.allahwala.net/", "External"], [null, "http://masood-hp:8097/", "Local"]] },
+    { id: "stocks-perl", container: "perl-stock", host: "masood-hp", name: "Stocks Perl", note: "Mojolicious board. Forward perl.allahwala.net to perl-stock:3000 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8099], links: [[null, "https://perl.allahwala.net/", "External"], [null, "http://masood-hp:8099/", "Local"]] },
+    { id: "stocks-vb", container: "vb-stock", host: "masood-hp", name: "Stocks VB.NET", note: "ASP.NET Core board. Forward vb.allahwala.net to vb-stock:8080 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8100], links: [[null, "https://vb.allahwala.net/", "External"], [null, "http://masood-hp:8100/", "Local"]] },
+    { id: "stocks-csharp", container: "csharp-stock", host: "masood-hp", name: "Stocks C#", note: "ASP.NET Core board. Forward csharp.allahwala.net to csharp-stock:8080 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8101], links: [[null, "https://csharp.allahwala.net/", "External"], [null, "http://masood-hp:8101/", "Local"]] },
+    { id: "stocks-coldfusion", container: "coldfusion-stock", host: "masood-hp", name: "Stocks ColdFusion", note: "ColdBox on Lucee. Forward coldfusion.allahwala.net to coldfusion-stock:8080 on dev-network. MariaDB pk_stocks on dev-mariadb:3306.", ports: [8102], links: [[null, "https://coldfusion.allahwala.net/", "External"], [null, "http://masood-hp:8102/", "Local"]] }
   ] },
   { name: "MyEyeRx", icon: "eyeglasses", services: [
     { id: "myeyerx-prod-web-1", container: "myeyerx-prod-web-1", name: "MyEyeRx prod UI 1", note: "Same-origin · NPM MyEyeRx.app / → myeyerx-prod-web:4080 · /api /up /rails → myeyerx-prod-api:4080" },
@@ -194,7 +200,8 @@ function render() {
       const details = element("div", "");
       details.append(element("div", "service-name", service.name), element("div", "container-name", service.container), element("div", "service-note", service.note));
       const endpoints = element("div", "endpoints");
-      const addresses = service.self ? [location.host] : (service.ports || []).map(port => `${hostname}:${port}`);
+      const host = service.host || hostname;
+      const addresses = service.self ? [location.host] : (service.ports || []).map(port => `${host}:${port}`);
       for (const address of addresses) {
         const line = element("div", "endpoint-line");
         const button = element("button", "copy-button");

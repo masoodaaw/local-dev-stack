@@ -297,6 +297,8 @@ docker compose -f local-containers.yml up -d postgres redis init-infisical-db in
 4. Open [https://localhost:8443](https://localhost:8443), accept the self-signed cert, and create the first admin account.
 5. Create a project/environment and store app secrets there; pull them into apps with the Infisical CLI/SDK using your instance URL and machine identity/token.
 
+For email invitations and password resets, configure the optional `INFISICAL_SMTP_*` settings in `.env` as shown in `.env.example`, then recreate the Infisical container with `docker compose -f linux-containers.yml up -d --no-deps infisical` (use `local-containers.yml` on Windows). Brevo port 587 uses STARTTLS.
+
 If you access Infisical by hostname (for example `https://masood-hp:8443`), set `INFISICAL_SITE_URL` and `INFISICAL_TLS_HOSTS` to match, remove `${DATA_DIR}/infisical/certs/tls.*`, and recreate `init-infisical-certs` / `infisical-proxy` so the certificate is regenerated.
 
 ## 🛠️ Accessing Management Dashboards

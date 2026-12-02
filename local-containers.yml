@@ -864,6 +864,12 @@ services:
       # Shared stack postgres (database: infisical) + redis logical DB 1
       DB_CONNECTION_URI: postgresql://${DEV_USER}:${DEV_PASS}@postgres:5432/infisical
       REDIS_URL: redis://redis:6379/1
+      SMTP_HOST: ${INFISICAL_SMTP_HOST:-}
+      SMTP_PORT: ${INFISICAL_SMTP_PORT:-587}
+      SMTP_USERNAME: ${INFISICAL_SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${INFISICAL_SMTP_PASSWORD:-}
+      SMTP_FROM_ADDRESS: ${INFISICAL_SMTP_FROM_ADDRESS:-}
+      SMTP_FROM_NAME: ${INFISICAL_SMTP_FROM_NAME:-Infisical}
     networks:
       - dev-network
 
