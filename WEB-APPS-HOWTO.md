@@ -136,6 +136,13 @@ Example mappings:
 | apex / catch-all site     | `default-app:80` |
 | site 1 content            | `site1-app:80`   |
 | site 2 content            | `site2-app:80`   |
+| `allahwala.net` (apps hub)| `apps-hub:80`    |
+
+The **apps hub** is a Bootstrap static page in `apps-hub/` (resume/portfolio
+links to MyEyeRx, Number Trainer, AI, Local Dev Stack, plus live demos for
+PHP, VB, Perl, C#, and ColdFusion). After
+`docker compose -f web-apps.yml up -d apps-hub`, point the `allahwala.net`
+Proxy Host forward hostname to `apps-hub` port `80` (Force SSL).
 
 `site1-app` has two replicas; Docker's built-in DNS round-robins that service
 name across both containers.

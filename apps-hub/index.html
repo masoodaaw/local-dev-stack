@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Allahwala — public web apps and live demos in PHP, VB, Perl, C#, and ColdFusion." />
+  <title>Allahwala · Web Apps</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <style>
+    :root {
+      --ink: #14201c;
+      --muted: #4a5c55;
+      --paper: #f3efe6;
+      --paper-2: #e7efe9;
+      --accent: #0f6b5c;
+      --accent-2: #c45c26;
+      --line: rgba(20, 32, 28, 0.12);
+    }
+    body {
+      font-family: "Nunito", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 10% -10%, #d9ebe4 0%, transparent 55%),
+        radial-gradient(700px 380px at 100% 0%, #f0dcc8 0%, transparent 50%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+      min-height: 100vh;
+    }
+    h1, h2, .brand, .section-title, .app-title {
+      font-family: "Fraunces", Georgia, serif;
+    }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      background: rgba(243, 239, 230, 0.8);
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand span { color: var(--accent); }
+    .hero { padding: 3.5rem 0 1.5rem; }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+    }
+    .hero .lead {
+      color: var(--muted);
+      max-width: 40rem;
+      font-size: 1.1rem;
+    }
+    .lang-select {
+      min-width: 9rem;
+      border-color: var(--line);
+      background: #fff;
+    }
+    .section-title {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .section-lead {
+      color: var(--muted);
+      max-width: 40rem;
+      margin-bottom: 1.25rem;
+    }
+    .app-link {
+      display: block;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.35rem 1.4rem 1.25rem;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .app-link:hover, .app-link:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(15, 107, 92, 0.35);
+      box-shadow: 0 14px 30px rgba(20, 32, 28, 0.08);
+      color: inherit;
+    }
+    .app-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+    .app-title {
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+    }
+    .app-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 1rem;
+    }
+    .app-url {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    [dir="rtl"] .hero h1 { max-width: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar sticky-top">
+    <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+      <a class="brand" href="/">Allahwala<span>.</span>net</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="https://www.linkedin.com/in/masood-allahwala" class="link-secondary text-decoration-none fw-semibold" target="_blank" rel="noopener noreferrer"><h2>LinkedIn</h2></a>
+        <label class="visually-hidden" for="lang" data-i18n="langLabel">Language</label>
+        <select id="lang" class="form-select form-select-sm lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hero">
+    <p class="text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--accent);font-size:.78rem" data-i18n="eyebrow">
+      Public apps hub
+    </p>
+    <h2 class="mb-3" data-i18n="headline">Web apps I build and host</h2>
+    <p class="lead mb-5" data-i18n="intro">
+      Live projects and language demos on my own infrastructure — for employers, collaborators, and friends.
+    </p>
+
+    <section class="mb-5" aria-labelledby="products-heading">
+      <h2 id="products-heading" class="section-title" data-i18n="prodTitle">Product apps</h2>
+      <p class="section-lead" data-i18n="prodLead">Family tools, learning apps, AI experiments, and open-source platform work.</p>
+      <div class="row g-3 g-md-4">
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://myeyerx.app/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker" data-i18n="a1k">Family health</div>
+            <div class="app-title" data-i18n="a1t">MyEyeRx</div>
+            <p class="app-desc" data-i18n="a1d">Keep family eye prescriptions, vision records, and contact-lens details in one place.</p>
+            <div class="app-url">myeyerx.app →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://numtrainer.app/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker" data-i18n="a2k">Learning</div>
+            <div class="app-title" data-i18n="a2t">Number Trainer</div>
+            <p class="app-desc" data-i18n="a2d">Practice number skills with a focused trainer built for quick, repeatable drills.</p>
+            <div class="app-url">numtrainer.app →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://ai.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker" data-i18n="a3k">AI</div>
+            <div class="app-title" data-i18n="a3t">AI workspace</div>
+            <p class="app-desc" data-i18n="a3d">Hands-on AI experiments and tools running on my self-hosted stack.</p>
+            <div class="app-url">ai.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://github.com/masoodaaw/local-dev-stack" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker" data-i18n="a4k">Engineering</div>
+            <div class="app-title" data-i18n="a4t">Local Dev Stack</div>
+            <p class="app-desc" data-i18n="a4d">Open-source Docker Compose landscape — databases, messaging, observability, and a K8s lab.</p>
+            <div class="app-url">github.com/masoodaaw/local-dev-stack →</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="langs-heading">
+      <h2 id="langs-heading" class="section-title" data-i18n="langTitle">Five programming languages</h2>
+      <p class="section-lead" data-i18n="langLead">Live demos that show I work across PHP, Visual Basic, Perl, C#, and ColdFusion.</p>
+      <div class="row g-3 g-md-4">
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://php.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">PHP</div>
+            <div class="app-title" data-i18n="l1t">PHP demo</div>
+            <p class="app-desc" data-i18n="l1d">Server-side web demo written in PHP.</p>
+            <div class="app-url">php.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://vb.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">Visual Basic</div>
+            <div class="app-title" data-i18n="l2t">VB.NET demo</div>
+            <p class="app-desc" data-i18n="l2d">Web demo built with Visual Basic / VB.NET.</p>
+            <div class="app-url">vb.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://perl.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">Perl</div>
+            <div class="app-title" data-i18n="l3t">Perl demo</div>
+            <p class="app-desc" data-i18n="l3d">Classic Perl web demo on my hosted stack.</p>
+            <div class="app-url">perl.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://csharp.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">C#</div>
+            <div class="app-title" data-i18n="l4t">C# demo</div>
+            <p class="app-desc" data-i18n="l4d">ASP.NET / C# web demo.</p>
+            <div class="app-url">csharp.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://coldfusion.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">ColdFusion</div>
+            <div class="app-title" data-i18n="l5t">ColdFusion demo</div>
+            <p class="app-desc" data-i18n="l5d">ColdFusion (CFML) web demo.</p>
+            <div class="app-url">coldfusion.allahwala.net →</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="legacy-heading">
+      <h2 id="legacy-heading" class="section-title" data-i18n="oldTitle">Legacy apps</h2>
+      <p class="section-lead" data-i18n="oldLead">The earlier PHP, Visual Basic, Perl, C#, and ColdFusion sites, still running beside the new demos.</p>
+      <div class="row g-3 g-md-4">
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://oldphp.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">PHP</div>
+            <div class="app-title" data-i18n="o1t">Legacy PHP</div>
+            <p class="app-desc" data-i18n="o1d">The first PHP stock site, kept running as it was.</p>
+            <div class="app-url">oldphp.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://oldvb.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">Visual Basic</div>
+            <div class="app-title" data-i18n="o2t">Legacy VB.NET</div>
+            <p class="app-desc" data-i18n="o2d">The first ASP.NET WebForms site written in Visual Basic.</p>
+            <div class="app-url">oldvb.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://oldperl.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">Perl</div>
+            <div class="app-title" data-i18n="o3t">Legacy Perl</div>
+            <p class="app-desc" data-i18n="o3d">The first Perl CGI stock site.</p>
+            <div class="app-url">oldperl.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://oldcsharp.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">C#</div>
+            <div class="app-title" data-i18n="o4t">Legacy C#</div>
+            <p class="app-desc" data-i18n="o4d">The first ASP.NET WebForms site written in C#.</p>
+            <div class="app-url">oldcsharp.allahwala.net →</div>
+          </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+          <a class="app-link" href="https://oldcoldfusion.allahwala.net/" target="_blank" rel="noopener noreferrer">
+            <div class="app-kicker">ColdFusion</div>
+            <div class="app-title" data-i18n="o5t">Legacy ColdFusion</div>
+            <p class="app-desc" data-i18n="o5d">The first ColdFusion (CFML) stock site.</p>
+            <div class="app-url">oldcoldfusion.allahwala.net →</div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-5">
+    <div class="container py-4 d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span data-i18n="footer">Built and hosted by Masood Allahwala · allahwala.net</span>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="https://dir.allahwala.net/" class="link-secondary" target="_blank" rel="noopener noreferrer">dir.allahwala.net</a>
+        <a href="https://docker.allahwala.net/" class="link-secondary" target="_blank" rel="noopener noreferrer">docker.allahwala.net</a>
+        <a href="https://npm.allahwala.net/" class="link-secondary" target="_blank" rel="noopener noreferrer">npm.allahwala.net</a>
+        <a href="https://www.linkedin.com/in/masood-allahwala" class="link-secondary" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/masoodaaw/local-dev-stack" class="link-secondary" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+  <script>
+    const I18N = {
+      en: {
+        langLabel: "Language",
+        eyebrow: "Public apps hub",
+        headline: "Web apps I build and host",
+        intro: "Live projects and language demos on my own infrastructure — for employers, collaborators, and friends.",
+        prodTitle: "Product apps",
+        prodLead: "Family tools, learning apps, AI experiments, and open-source platform work.",
+        a1k: "Family health", a1t: "MyEyeRx", a1d: "Keep family eye prescriptions, vision records, and contact-lens details in one place.",
+        a2k: "Learning", a2t: "Number Trainer", a2d: "Practice number skills with a focused trainer built for quick, repeatable drills.",
+        a3k: "AI", a3t: "AI workspace", a3d: "Hands-on AI experiments and tools running on my self-hosted stack.",
+        a4k: "Engineering", a4t: "Local Dev Stack", a4d: "Open-source Docker Compose landscape — databases, messaging, observability, and a K8s lab.",
+        langTitle: "Five programming languages",
+        langLead: "Live demos that show I work across PHP, Visual Basic, Perl, C#, and ColdFusion.",
+        l1t: "PHP demo", l1d: "Server-side web demo written in PHP.",
+        l2t: "VB.NET demo", l2d: "Web demo built with Visual Basic / VB.NET.",
+        l3t: "Perl demo", l3d: "Classic Perl web demo on my hosted stack.",
+        l4t: "C# demo", l4d: "ASP.NET / C# web demo.",
+        l5t: "ColdFusion demo", l5d: "ColdFusion (CFML) web demo.",
+        oldTitle: "Legacy apps",
+        oldLead: "The earlier PHP, Visual Basic, Perl, C#, and ColdFusion sites, still running beside the new demos.",
+        o1t: "Legacy PHP", o1d: "The first PHP stock site, kept running as it was.",
+        o2t: "Legacy VB.NET", o2d: "The first ASP.NET WebForms site written in Visual Basic.",
+        o3t: "Legacy Perl", o3d: "The first Perl CGI stock site.",
+        o4t: "Legacy C#", o4d: "The first ASP.NET WebForms site written in C#.",
+        o5t: "Legacy ColdFusion", o5d: "The first ColdFusion (CFML) stock site.",
+        footer: "Built and hosted by Masood Allahwala · allahwala.net"
+      },
+      es: {
+        langLabel: "Idioma",
+        eyebrow: "Centro de aplicaciones",
+        headline: "Aplicaciones web que construyo y alojo",
+        intro: "Proyectos en vivo y demos de lenguajes en mi propia infraestructura.",
+        prodTitle: "Apps de producto",
+        prodLead: "Herramientas familiares, aprendizaje, IA y plataforma open source.",
+        a1k: "Salud familiar", a1t: "MyEyeRx", a1d: "Organiza recetas oculares, historial visual y lentes de contacto de la familia.",
+        a2k: "Aprendizaje", a2t: "Number Trainer", a2d: "Practica números con ejercicios cortos y repetibles.",
+        a3k: "IA", a3t: "Espacio de IA", a3d: "Experimentos y herramientas de IA en mi stack autoalojado.",
+        a4k: "Ingeniería", a4t: "Local Dev Stack", a4d: "Landscape open source con Docker Compose: datos, mensajería, observabilidad y laboratorio K8s.",
+        langTitle: "Cinco lenguajes de programación",
+        langLead: "Demos en vivo de PHP, Visual Basic, Perl, C# y ColdFusion.",
+        l1t: "Demo PHP", l1d: "Demo web del lado del servidor en PHP.",
+        l2t: "Demo VB.NET", l2d: "Demo web con Visual Basic / VB.NET.",
+        l3t: "Demo Perl", l3d: "Demo web clásica en Perl.",
+        l4t: "Demo C#", l4d: "Demo web ASP.NET / C#.",
+        l5t: "Demo ColdFusion", l5d: "Demo web ColdFusion (CFML).",
+        oldTitle: "Apps heredadas",
+        oldLead: "Los sitios anteriores de PHP, Visual Basic, Perl, C# y ColdFusion, junto a las demos nuevas.",
+        o1t: "PHP heredado", o1d: "El primer sitio de acciones en PHP, tal como era.",
+        o2t: "VB.NET heredado", o2d: "El primer sitio ASP.NET WebForms en Visual Basic.",
+        o3t: "Perl heredado", o3d: "El primer sitio de acciones en Perl CGI.",
+        o4t: "C# heredado", o4d: "El primer sitio ASP.NET WebForms en C#.",
+        o5t: "ColdFusion heredado", o5d: "El primer sitio de acciones en ColdFusion (CFML).",
+        footer: "Creado y alojado por Masood Allahwala · allahwala.net"
+      },
+      fr: {
+        langLabel: "Langue",
+        eyebrow: "Annuaire d’apps",
+        headline: "Applications web que je construis et héberge",
+        intro: "Projets en ligne et démos de langages sur mon infrastructure.",
+        prodTitle: "Applications produit",
+        prodLead: "Outils familiaux, apprentissage, IA et plateforme open source.",
+        a1k: "Santé familiale", a1t: "MyEyeRx", a1d: "Centralisez ordonnances, dossiers de vision et lentilles de contact.",
+        a2k: "Apprentissage", a2t: "Number Trainer", a2d: "Entraînez les nombres avec des exercices courts et répétables.",
+        a3k: "IA", a3t: "Espace IA", a3d: "Expériences et outils d’IA sur mon stack auto-hébergé.",
+        a4k: "Ingénierie", a4t: "Local Dev Stack", a4d: "Landscape open source Docker Compose : données, messaging, observabilité et labo K8s.",
+        langTitle: "Cinq langages de programmation",
+        langLead: "Démos en direct : PHP, Visual Basic, Perl, C# et ColdFusion.",
+        l1t: "Démo PHP", l1d: "Démo web côté serveur en PHP.",
+        l2t: "Démo VB.NET", l2d: "Démo web avec Visual Basic / VB.NET.",
+        l3t: "Démo Perl", l3d: "Démo web classique en Perl.",
+        l4t: "Démo C#", l4d: "Démo web ASP.NET / C#.",
+        l5t: "Démo ColdFusion", l5d: "Démo web ColdFusion (CFML).",
+        oldTitle: "Applications héritées",
+        oldLead: "Les sites PHP, Visual Basic, Perl, C# et ColdFusion d’origine, à côté des nouvelles démos.",
+        o1t: "PHP hérité", o1d: "Le premier site boursier en PHP, conservé tel quel.",
+        o2t: "VB.NET hérité", o2d: "Le premier site ASP.NET WebForms en Visual Basic.",
+        o3t: "Perl hérité", o3d: "Le premier site boursier en Perl CGI.",
+        o4t: "C# hérité", o4d: "Le premier site ASP.NET WebForms en C#.",
+        o5t: "ColdFusion hérité", o5d: "Le premier site boursier en ColdFusion (CFML).",
+        footer: "Créé et hébergé par Masood Allahwala · allahwala.net"
+      },
+      ur: {
+        langLabel: "زبان",
+        eyebrow: "عوامی ایپس",
+        headline: "ویب ایپس جو میں بناتا اور ہوسٹ کرتا ہوں",
+        intro: "لائیو منصوبے اور پروگرامنگ لینگویج ڈیموز — میری اپنی انفراسٹرکچر پر۔",
+        prodTitle: "پروڈکٹ ایپس",
+        prodLead: "خاندانی ٹولز، سیکھنے کی ایپس، AI، اور اوپن سورس پلیٹ فارم۔",
+        a1k: "خاندانی صحت", a1t: "MyEyeRx", a1d: "خاندان کی چشمے کی نسخے، وژن ریکارڈ اور کانٹیکٹ لینز ایک جگہ۔",
+        a2k: "سیکھنا", a2t: "Number Trainer", a2d: "جلدی اور بار بار مشق کے لیے نمبرز ٹرینر۔",
+        a3k: "AI", a3t: "AI ورک اسپیس", a3d: "خود میزبان اسٹیک پر AI تجربات اور ٹولز۔",
+        a4k: "انجینئرنگ", a4t: "Local Dev Stack", a4d: "اوپن سورس Docker Compose لینڈ اسکیپ — ڈیٹا، میسجنگ، آبزرویبلٹی، K8s لیب۔",
+        langTitle: "پانچ پروگرامنگ زبانیں",
+        langLead: "لائیو ڈیموز: PHP، Visual Basic، Perl، C# اور ColdFusion۔",
+        l1t: "PHP ڈیمو", l1d: "PHP میں سرور سائڈ ویب ڈیمو۔",
+        l2t: "VB.NET ڈیمو", l2d: "Visual Basic / VB.NET ویب ڈیمو۔",
+        l3t: "Perl ڈیمو", l3d: "کلاسیک Perl ویب ڈیمو۔",
+        l4t: "C# ڈیمو", l4d: "ASP.NET / C# ویب ڈیمو۔",
+        l5t: "ColdFusion ڈیمو", l5d: "ColdFusion (CFML) ویب ڈیمو۔",
+        oldTitle: "لیگیسی ایپس",
+        oldLead: "پہلی PHP، Visual Basic، Perl، C# اور ColdFusion سائٹس، نئی ڈیموز کے ساتھ۔",
+        o1t: "لیگیسی PHP", o1d: "پہلی PHP اسٹاک سائٹ، جیسے تھی ویسے چل رہی ہے۔",
+        o2t: "لیگیسی VB.NET", o2d: "پہلی ASP.NET WebForms سائٹ، Visual Basic میں۔",
+        o3t: "لیگیسی Perl", o3d: "پہلی Perl CGI اسٹاک سائٹ۔",
+        o4t: "لیگیسی C#", o4d: "پہلی ASP.NET WebForms سائٹ، C# میں۔",
+        o5t: "لیگیسی ColdFusion", o5d: "پہلی ColdFusion (CFML) اسٹاک سائٹ۔",
+        footer: "Masood Allahwala · allahwala.net"
+      },
+      ar: {
+        langLabel: "اللغة",
+        eyebrow: "دليل التطبيقات",
+        headline: "تطبيقات ويب أبنيها وأستضيفها",
+        intro: "مشاريع مباشرة وعروض لغات برمجة على بنيتي الخاصة.",
+        prodTitle: "تطبيقات المنتج",
+        prodLead: "أدوات عائلية وتعلّم وذكاء اصطناعي ومنصة مفتوحة المصدر.",
+        a1k: "صحة العائلة", a1t: "MyEyeRx", a1d: "إدارة وصفات النظر وسجلات الرؤية وعدسات الاتصال في مكان واحد.",
+        a2k: "تعلّم", a2t: "Number Trainer", a2d: "تمرين على الأرقام بتدريبات قصيرة ومتكررة.",
+        a3k: "ذكاء اصطناعي", a3t: "مساحة الذكاء الاصطناعي", a3d: "تجارب وأدوات ذكاء اصطناعي على منصتي المستضافة ذاتيًا.",
+        a4k: "هندسة", a4t: "Local Dev Stack", a4d: "منظومة Docker Compose مفتوحة المصدر: بيانات ورسائل ومراقبة ومختبر K8s.",
+        langTitle: "خمس لغات برمجة",
+        langLead: "عروض مباشرة لـ PHP وVisual Basic وPerl وC# وColdFusion.",
+        l1t: "عرض PHP", l1d: "عرض ويب من جانب الخادم بلغة PHP.",
+        l2t: "عرض VB.NET", l2d: "عرض ويب بـ Visual Basic / VB.NET.",
+        l3t: "عرض Perl", l3d: "عرض ويب كلاسيكي بلغة Perl.",
+        l4t: "عرض C#", l4d: "عرض ويب ASP.NET / C#.",
+        l5t: "عرض ColdFusion", l5d: "عرض ويب ColdFusion (CFML).",
+        oldTitle: "التطبيقات القديمة",
+        oldLead: "مواقع PHP وVisual Basic وPerl وC# وColdFusion الأولى، إلى جانب العروض الجديدة.",
+        o1t: "PHP القديم", o1d: "أول موقع أسهم بـ PHP، كما كان.",
+        o2t: "VB.NET القديم", o2d: "أول موقع ASP.NET WebForms بـ Visual Basic.",
+        o3t: "Perl القديم", o3d: "أول موقع أسهم بـ Perl CGI.",
+        o4t: "C# القديم", o4d: "أول موقع ASP.NET WebForms بـ C#.",
+        o5t: "ColdFusion القديم", o5d: "أول موقع أسهم بـ ColdFusion (CFML).",
+        footer: "Masood Allahwala · allahwala.net"
+      }
+    };
+
+    const rtl = new Set(["ur", "ar"]);
+    const langEl = document.getElementById("lang");
+
+    function apply(lang) {
+      const pack = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtl.has(lang) ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (pack[key]) el.textContent = pack[key];
+      });
+      try { localStorage.setItem("allahwala-lang", lang); } catch (_) {}
+    }
+
+    const saved = (() => { try { return localStorage.getItem("allahwala-lang"); } catch (_) { return null; } })();
+    const initial = I18N[saved] ? saved : "en";
+    langEl.value = initial;
+    apply(initial);
+    langEl.addEventListener("change", () => apply(langEl.value));
+  </script>
+</body>
+</html>

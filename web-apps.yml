@@ -84,6 +84,7 @@ services:
       - default-app
       - site1-app
       - site2-app
+      - apps-hub
     networks:
       - dev-network
     restart: unless-stopped
@@ -135,6 +136,25 @@ services:
     volumes:
       - type: bind
         source: ${DATA_DIR}/site2-data
+        target: /usr/share/nginx/html
+        read_only: true
+        bind:
+          create_host_path: false
+    expose:
+      - "80"
+    networks:
+      - dev-network
+    restart: unless-stopped
+
+  # 6. Public apps hub (allahwala.net resume / portfolio links)
+  apps-hub:
+    image: nginx@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
+    container_name: apps-hub
+    logging: *web-logging
+    healthcheck: *web-healthcheck
+    volumes:
+      - type: bind
+        source: ${REPO_DIR:-.}/apps-hub
         target: /usr/share/nginx/html
         read_only: true
         bind:
