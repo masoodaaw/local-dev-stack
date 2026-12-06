@@ -1,0 +1,670 @@
+{
+  "annotations": { "list": [] },
+  "description": "Filter Stocks logs (errors, exceptions, HTTP failures, stderr). Use Focus + Search at the top to zero in.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "HTTP calls",
+      "type": "link",
+      "url": "/d/stocks-http/stocks-http-calls"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Load",
+      "type": "link",
+      "url": "/d/stocks-load/stocks-load-history-1-minute"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Book",
+      "type": "link",
+      "url": "/d/stocks-book/stocks-book-ideas-and-decisions"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "code": { "language": "markdown", "showLineNumbers": false, "showMiniMap": false },
+        "content": "## Zero in on issues\n1. Set **Focus** (defaults to Errors / exceptions).\n2. Narrow with **Service** and free-text **Search** (ticker, path, Alpaca, 422, …).\n3. Open a log line for full request/response / stack.\n\n`Event=app_exception` = handled app exceptions · `Event=http_*` + `Outcome=…` = access/outbound failures · deploy `stderr` via filelog.",
+        "mode": "markdown"
+      },
+      "title": "How to use",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 3 },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |~ `$focus` |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "matching",
+          "refId": "A"
+        }
+      ],
+      "title": "Matching lines (range)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 3 },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=app_exception\" |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "app_exception",
+          "refId": "A"
+        }
+      ],
+      "title": "App exceptions",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 8, "y": 3 },
+      "id": 12,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=client_error\" |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "4xx",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 4xx",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 11, "y": 3 },
+      "id": 15,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=server_error\" |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "5xx",
+          "refId": "A"
+        }
+      ],
+      "title": "HTTP 5xx",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "purple", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 14, "y": 3 },
+      "id": 16,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=transport_error\" |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "transport",
+          "refId": "A"
+        }
+      ],
+      "title": "Transport",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 17, "y": 3 },
+      "id": 13,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |~ \"(?i)Critical|FATAL|Unhandled|unobserved\" |~ `$search` [$__range])) or vector(0)",
+          "legendFormat": "critical",
+          "refId": "A"
+        }
+      ],
+      "title": "Critical / fatal",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "4xx" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "5xx" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "transport" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 3 },
+      "id": 14,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=client_error\" |~ `$search` [1m]))",
+          "legendFormat": "4xx",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=server_error\" |~ `$search` [1m]))",
+          "legendFormat": "5xx",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=transport_error\" |~ `$search` [1m]))",
+          "legendFormat": "transport",
+          "refId": "C"
+        }
+      ],
+      "title": "4xx vs 5xx (1m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 50,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 5, "w": 12, "x": 0, "y": 7 },
+      "id": 17,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum by (code) (count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=client_error\" |~ `$search` | regexp \"Status=(?P<code>4[0-9]{2})\" [1m]))",
+          "legendFormat": "{{code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "4xx by status code (1m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 50,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": { "mode": "normal", "group": "A" }
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 5, "w": 12, "x": 12, "y": 7 },
+      "id": 18,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum by (code) (count_over_time({service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=server_error\" |~ `$search` | regexp \"Status=(?P<code>5[0-9]{2})\" [1m]))",
+          "legendFormat": "{{code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "5xx by status code (1m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "description": "Main stream — controlled by Focus + Search + Service filters above.",
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 12 },
+      "id": 20,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "{service_name=~\"$service\"} |~ `$focus` |~ `$search`",
+          "refId": "A"
+        }
+      ],
+      "title": "Filtered logs (Focus + Search)",
+      "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 26 },
+      "id": 90,
+      "panels": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "gridPos": { "h": 10, "w": 12, "x": 0, "y": 27 },
+          "id": 31,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+              "expr": "{service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=client_error\" |~ `$search`",
+              "refId": "A"
+            }
+          ],
+          "title": "HTTP 4xx only (Outcome=client_error)",
+          "type": "logs"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "gridPos": { "h": 10, "w": 12, "x": 12, "y": 27 },
+          "id": 32,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+              "expr": "{service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=server_error\" |~ `$search`",
+              "refId": "A"
+            }
+          ],
+          "title": "HTTP 5xx only (Outcome=server_error)",
+          "type": "logs"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "gridPos": { "h": 10, "w": 12, "x": 0, "y": 37 },
+          "id": 30,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+              "expr": "{service_name=~\"$service\"} |= \"Event=app_exception\" |~ `$search`",
+              "refId": "A"
+            }
+          ],
+          "title": "App exceptions only",
+          "type": "logs"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "gridPos": { "h": 10, "w": 12, "x": 12, "y": 37 },
+          "id": 33,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+              "expr": "{service_name=~\"$service\"} |= \"Event=http_\" |= \"Outcome=transport_error\" |~ `$search`",
+              "refId": "A"
+            }
+          ],
+          "title": "Transport errors only",
+          "type": "logs"
+        }
+      ],
+      "title": "Split views: 4xx | 5xx | exceptions | transport",
+      "type": "row"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["stocks", "logs", "loki", "errors", "exceptions"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "stocks-api + analysis",
+          "value": "stocks-api|stocks-analysis"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Service",
+        "multi": false,
+        "name": "service",
+        "options": [
+          {
+            "selected": true,
+            "text": "stocks-api + analysis",
+            "value": "stocks-api|stocks-analysis"
+          },
+          {
+            "selected": false,
+            "text": "stocks-api",
+            "value": "stocks-api"
+          },
+          {
+            "selected": false,
+            "text": "stocks-analysis",
+            "value": "stocks-analysis"
+          }
+        ],
+        "query": "stocks-api + analysis : stocks-api|stocks-analysis,stocks-api : stocks-api,stocks-analysis : stocks-analysis",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Errors / exceptions",
+          "value": "(?i)Event=app_exception|exception|traceback|\\berror\\b|fail|Critical|FATAL"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Focus",
+        "multi": false,
+        "name": "focus",
+        "options": [
+          {
+            "selected": true,
+            "text": "Errors / exceptions",
+            "value": "(?i)Event=app_exception|exception|traceback|\\berror\\b|fail|Critical|FATAL"
+          },
+          {
+            "selected": false,
+            "text": "App exceptions only",
+            "value": "Event=app_exception"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 4xx (all)",
+            "value": "Outcome=client_error"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 400",
+            "value": "Status=400"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 401/403",
+            "value": "Status=401|Status=403"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 404",
+            "value": "Status=404"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 422",
+            "value": "Status=422"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 429 rate limit",
+            "value": "Status=429|rate limit exceeded|42910000"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 5xx (all)",
+            "value": "Outcome=server_error"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 500",
+            "value": "Status=500"
+          },
+          {
+            "selected": false,
+            "text": "HTTP 502/503/504",
+            "value": "Status=502|Status=503|Status=504"
+          },
+          {
+            "selected": false,
+            "text": "Transport errors",
+            "value": "Outcome=transport_error"
+          },
+          {
+            "selected": false,
+            "text": "HTTP all calls",
+            "value": "Event=http_"
+          },
+          {
+            "selected": false,
+            "text": "Alpaca only",
+            "value": "(?i)Host=alpaca|alpaca"
+          },
+          {
+            "selected": false,
+            "text": "stderr / critical",
+            "value": "(?i)stderr|Critical|FATAL|Unhandled|unobserved"
+          },
+          {
+            "selected": false,
+            "text": "All logs",
+            "value": "."
+          }
+        ],
+        "query": "Errors / exceptions : (?i)Event=app_exception|exception|traceback|\\berror\\b|fail|Critical|FATAL,App exceptions only : Event=app_exception,HTTP 4xx (all) : Outcome=client_error,HTTP 400 : Status=400,HTTP 401/403 : Status=401|Status=403,HTTP 404 : Status=404,HTTP 422 : Status=422,HTTP 429 rate limit : Status=429|rate limit exceeded|42910000,HTTP 5xx (all) : Outcome=server_error,HTTP 500 : Status=500,HTTP 502/503/504 : Status=502|Status=503|Status=504,Transport errors : Outcome=transport_error,HTTP all calls : Event=http_,Alpaca only : (?i)Host=alpaca|alpaca,stderr / critical : (?i)stderr|Critical|FATAL|Unhandled|unobserved,All logs : .",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": ".",
+          "value": "."
+        },
+        "description": "Extra free-text regex (ticker, path, 422, BRK). Use . for no extra filter.",
+        "hide": 0,
+        "label": "Search",
+        "name": "search",
+        "options": [
+          { "selected": true, "text": ".", "value": "." }
+        ],
+        "query": ".",
+        "skipUrlSync": false,
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Stocks - All logs",
+  "uid": "stocks-logs",
+  "version": 3
+}

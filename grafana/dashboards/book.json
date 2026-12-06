@@ -1,0 +1,313 @@
+{
+  "annotations": { "list": [] },
+  "description": "The paper book of daily and weekly ideas. Each decision has the same id in Postgres and in these logs.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Open Load dashboard",
+      "tooltip": "HistoryReady and 1-minute load health",
+      "type": "link",
+      "url": "/d/stocks-load/stocks-load-history-1-minute"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Book UI",
+      "tooltip": "Vue book page",
+      "type": "link",
+      "url": "http://localhost:63390/ui/trades.html"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "code": { "language": "markdown", "showLineNumbers": false, "showMiniMap": false },
+        "content": "## How to read this page\n1. **Long** = actionable idea with buy, target, and stop.\n2. **No trade** = evaluated but not sized (short history, invalid levels, or cash/risk fit).\n3. Open a log line and copy **DecisionId=…** — that id matches the `trade_decisions` row and the Book UI.\n4. Paper P&amp;L and the daily loss lock appear here after paper trading ships (later task).",
+        "mode": "markdown"
+      },
+      "title": "Book story",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "blue", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 4 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Decisions recorded",
+      "description": "New trade_decisions rows in this time range (not reloads of the same session).",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 4 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=Long\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Long ideas",
+      "description": "Actionable longs with buy / target / stop.",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 4 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=NoTrade\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "No-trade decisions",
+      "description": "Evaluated but not traded. Still stored for audit.",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "purple", "value": 0 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 4 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "max_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" | regexp \"DecisionId=(?P<decision_id>\\\\d+)\" | unwrap decision_id [$__range])",
+          "legendFormat": "Latest DecisionId",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest decision id",
+      "description": "Highest DecisionId seen in Loki for this range. Match it in Postgres or the Book UI.",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 55,
+            "lineWidth": 1,
+            "stacking": { "mode": "normal", "group": "A" }
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "id": 6,
+      "options": {
+        "legend": { "calcs": ["sum"], "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=Long\" |= \"Horizon=daily\" [$__interval]))",
+          "legendFormat": "Daily Long",
+          "queryType": "range",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=NoTrade\" |= \"Horizon=daily\" [$__interval]))",
+          "legendFormat": "Daily NoTrade",
+          "queryType": "range",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=Long\" |= \"Horizon=weekly\" [$__interval]))",
+          "legendFormat": "Weekly Long",
+          "queryType": "range",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=\"stocks-api\"} |= \"Event=trade_decision\" |= \"Action=NoTrade\" |= \"Horizon=weekly\" [$__interval]))",
+          "legendFormat": "Weekly NoTrade",
+          "queryType": "range",
+          "refId": "D"
+        }
+      ],
+      "title": "Ideas over time (daily vs weekly)",
+      "description": "When the scanners or 1m hook wrote new decisions.",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 16 },
+      "id": 7,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "{service_name=\"stocks-api\"} |= \"Event=trade_decision\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Decision lines (id, symbol, buy, target, stop)",
+      "description": "Each line is one new decision. Fields: DecisionId, Symbol, Horizon, Action, Buy, Target, Stop.",
+      "type": "logs"
+    },
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 28 },
+      "id": 8,
+      "options": {
+        "code": { "language": "markdown", "showLineNumbers": false, "showMiniMap": false },
+        "content": "**Not on this dashboard yet:** open paper P&amp;L and the $60 daily loss lock. Those land with paper orders. Until then, use Long vs NoTrade counts and the Book UI for cash used per idea.",
+        "mode": "markdown"
+      },
+      "title": "Coming next",
+      "transparent": true,
+      "type": "text"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["stocks", "book", "decisions", "loki"],
+  "templating": { "list": [] },
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Stocks - Book (ideas and decisions)",
+  "uid": "stocks-book",
+  "version": 1
+}

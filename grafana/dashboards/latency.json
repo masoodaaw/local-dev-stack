@@ -1,0 +1,525 @@
+{
+  "annotations": { "list": [] },
+  "description": "Find slow UI → API → analysis → SQL calls. Events: http_ui (browser), http_server (inbound), http_client (outbound), sql_command. Filter by DurationMs / Path / Target.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "HTTP calls",
+      "tooltip": "Bodies / outcomes",
+      "type": "link",
+      "url": "/d/stocks-http/stocks-http-calls"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "All logs",
+      "type": "link",
+      "url": "/d/stocks-logs/stocks-all-logs"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "code": { "language": "markdown", "showLineNumbers": false, "showMiniMap": false },
+        "content": "## Latency hunt\n1. Raise **Min ms** (e.g. 500 / 2000) to surface only slow work.\n2. **http_ui** = browser timing (ops-common fetch wrap). **http_server** = stocks-api / stocks-analysis inbound. **sql_command** = EF/Python SQL ≥ threshold.\n3. Expand a log line → Path + DurationMs + Sql. Optimize that call.\n\nRedeploy stocks-api + stocks-analysis after enabling. Copy this JSON to `/opt/dev-data/grafana/dev-apps/`.",
+        "mode": "markdown"
+      },
+      "title": "How to use",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 20 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 3 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |~ \"Event=http_(server|ui|client)|Event=sql_command\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow events (≥ Min ms)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 3 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_ui\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow UI fetches",
+      "description": "Browser-measured (ops-common.js).",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "purple", "value": null }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 3 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_server\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow inbound API",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 3 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=http_client\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow outbound HTTP",
+      "description": "Alpaca / Yahoo / Ollama / …",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 3 },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service_name=~\"$service\"} |= \"Event=sql_command\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} [$__range])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow SQL",
+      "description": "EF interceptor + analysis db.py (≥ SqlLogging / STOCKS_SQL_LOG_MS).",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 250 },
+              { "color": "orange", "value": 1000 },
+              { "color": "red", "value": 3000 }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 3 },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["max"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "max(max_over_time({service_name=~\"$service\"} |~ \"Event=http_(server|ui|client)|Event=sql_command\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | unwrap ms [$__interval])) or vector(0)",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Max DurationMs",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "auto"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 7 },
+      "id": 8,
+      "options": {
+        "legend": { "calcs": ["max", "mean"], "displayMode": "table", "placement": "right", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "max by (event) (max_over_time({service_name=~\"$service\"} |~ \"Event=http_(server|ui|client)|Event=sql_command\" |~ `$search` | regexp \"Event=(?P<event>\\\\S+).*DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} | unwrap ms [1m]))",
+          "legendFormat": "{{event}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Max duration by event (1m)",
+      "description": "http_ui / http_server / http_client / sql_command",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "stacking": { "mode": "normal", "group": "A" }
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "id": 9,
+      "options": {
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["max"], "fields": "", "values": false },
+        "showUnfilled": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "topk(15, max by (path) (max_over_time({service_name=~\"$service\"} |= \"Event=http_server\" |~ `$search` | regexp \"Path=(?P<path>\\\\S+).*DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} | unwrap ms [$__range])))",
+          "legendFormat": "{{path}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slowest inbound paths (max ms)",
+      "description": "stocks-api + stocks-analysis Event=http_server",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "id": 10,
+      "options": {
+        "displayMode": "lcd",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["max"], "fields": "", "values": false },
+        "showUnfilled": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "topk(15, max by (path) (max_over_time({service_name=~\"$service\"} |= \"Event=http_ui\" |~ `$search` | regexp \"Path=(?P<path>\\\\S+).*DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms} | unwrap ms [$__range])))",
+          "legendFormat": "{{path}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Slowest UI fetches (max ms)",
+      "description": "Browser wall time including network + backend",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "gridPos": { "h": 12, "w": 12, "x": 0, "y": 23 },
+      "id": 11,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "{service_name=~\"$service\"} |~ \"Event=http_(server|ui)\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow HTTP / UI (expand for Path)",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "gridPos": { "h": 12, "w": 12, "x": 12, "y": 23 },
+      "id": 12,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "{service_name=~\"$service\"} |= \"Event=sql_command\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow SQL (expand for Sql=…)",
+      "description": "Tune OpenTelemetry:SqlLogging:MinDurationMs / STOCKS_SQL_LOG_MS (default 100).",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 35 },
+      "id": 13,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "editorMode": "code",
+          "expr": "{service_name=~\"$service\"} |= \"Event=http_client\" |~ `$search` | regexp \"DurationMs=(?P<ms>\\\\d+)\" | ms >= ${min_ms}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Slow outbound HttpClient",
+      "description": "Host=alpaca|yahoo|ollama — often the real bottleneck behind a slow inbound route.",
+      "type": "logs"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["stocks", "latency", "http", "sql", "dev-apps"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "stocks-api|stocks-analysis",
+          "value": "stocks-api|stocks-analysis"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Service",
+        "multi": false,
+        "name": "service",
+        "options": [
+          {
+            "selected": true,
+            "text": "stocks-api|stocks-analysis",
+            "value": "stocks-api|stocks-analysis"
+          },
+          {
+            "selected": false,
+            "text": "stocks-api",
+            "value": "stocks-api"
+          },
+          {
+            "selected": false,
+            "text": "stocks-analysis",
+            "value": "stocks-analysis"
+          }
+        ],
+        "query": "stocks-api|stocks-analysis,stocks-api,stocks-analysis",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "500",
+          "value": "500"
+        },
+        "hide": 0,
+        "label": "Min ms",
+        "name": "min_ms",
+        "options": [
+          { "selected": false, "text": "0", "value": "0" },
+          { "selected": false, "text": "100", "value": "100" },
+          { "selected": true, "text": "500", "value": "500" },
+          { "selected": false, "text": "1000", "value": "1000" },
+          { "selected": false, "text": "2000", "value": "2000" },
+          { "selected": false, "text": "5000", "value": "5000" }
+        ],
+        "query": "0,100,500,1000,2000,5000",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "Search",
+        "name": "search",
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Stocks · Latency",
+  "uid": "stocks-latency",
+  "version": 1
+}

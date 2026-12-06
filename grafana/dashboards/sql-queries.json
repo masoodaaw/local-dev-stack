@@ -1,0 +1,378 @@
+{
+  "annotations": { "list": [] },
+  "description": "SQL commands from stocks-api (EF) + stocks-analysis (psycopg) via RabbitMQ → sql_query_log (DurationMs + tag). Requires Postgres datasource uid stocks-postgres.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Latency (Loki)",
+      "tooltip": "Slow http + sql_command logs",
+      "type": "link",
+      "url": "/d/stocks-latency/stocks-latency"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "code": { "language": "markdown", "showLineNumbers": false, "showMiniMap": false },
+        "content": "## SQL query log\n1. Datasource must be Postgres uid **`stocks-postgres`** → database `market_data` table `sql_query_log`.\n2. **Service** / **Tag** / paste a **UI request id** (all fetches from one UI action) or **API request id** (one HTTP call).\n3. Producers → RabbitMQ `stocks.sql.queries` → `SqlQueryLogWorker`.",
+        "mode": "markdown"
+      },
+      "title": "",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "blue", "value": 0 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 3 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::bigint AS value\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Queries",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 100 },
+              { "color": "red", "value": 1000 }
+            ]
+          },
+          "unit": "ms"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 3 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(MAX(duration_ms), 0)::bigint AS value\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Max duration",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 50 },
+              { "color": "orange", "value": 200 }
+            ]
+          },
+          "unit": "ms"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 3 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(ROUND(AVG(duration_ms))::bigint, 0) AS value\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Avg duration",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "text", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 3 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::bigint AS value\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND outcome = 'error'\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Errors",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 6,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroupAlias(completed_at_utc, $__interval),\n  COUNT(*) AS queries\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%'\nGROUP BY 1\nORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Query rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "ms"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 7,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroupAlias(completed_at_utc, $__interval),\n  MAX(duration_ms) AS max_ms,\n  ROUND(AVG(duration_ms))::bigint AS avg_ms\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%'\nGROUP BY 1\nORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Duration (max / avg)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": { "type": "auto" },
+            "inspect": false
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "duration_ms" },
+            "properties": [
+              { "id": "custom.width", "value": 100 },
+              { "id": "unit", "value": "ms" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "sql_text" },
+            "properties": [
+              { "id": "custom.width", "value": 480 }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 15 },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "duration_ms" }]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  completed_at_utc,\n  duration_ms,\n  tag,\n  ui_request_id,\n  api_request_id,\n  outcome,\n  command_type,\n  service_name,\n  LEFT(sql_text, 500) AS sql_text,\n  LEFT(COALESCE(parameters, ''), 200) AS parameters,\n  LEFT(COALESCE(error, ''), 200) AS error\nFROM public.sql_query_log\nWHERE $__timeFilter(completed_at_utc)\n  AND duration_ms >= ${min_ms}\n  AND service_name ~ '${service}'\n  AND COALESCE(NULLIF(TRIM(tag), ''), 'untagged') ~ '${tag}'\n  AND (COALESCE('${ui_request_id}', '') = '' OR ui_request_id = '${ui_request_id}')\n  AND (COALESCE('${api_request_id}', '') = '' OR api_request_id = '${api_request_id}')\n  AND sql_text ILIKE '%${search}%'\nORDER BY duration_ms DESC\nLIMIT 200",
+          "refId": "A"
+        }
+      ],
+      "title": "Slowest queries (top 200)",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["stocks", "sql", "postgres"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "0", "value": "0" },
+        "label": "Min ms",
+        "name": "min_ms",
+        "options": [
+          { "selected": true, "text": "0", "value": "0" },
+          { "selected": false, "text": "50", "value": "50" },
+          { "selected": false, "text": "100", "value": "100" },
+          { "selected": false, "text": "500", "value": "500" },
+          { "selected": false, "text": "1000", "value": "1000" },
+          { "selected": false, "text": "2000", "value": "2000" }
+        ],
+        "query": "0,50,100,500,1000,2000",
+        "type": "custom"
+      },
+      {
+        "current": { "selected": false, "text": ".*", "value": ".*" },
+        "label": "Service",
+        "name": "service",
+        "options": [
+          { "selected": true, "text": ".*", "value": ".*" },
+          { "selected": false, "text": "stocks-api", "value": "stocks-api" },
+          { "selected": false, "text": "stocks-analysis", "value": "stocks-analysis" }
+        ],
+        "query": ".*,stocks-api,stocks-analysis",
+        "type": "custom"
+      },
+      {
+        "allValue": ".*",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "postgres", "uid": "stocks-postgres" },
+        "definition": "SELECT tag FROM (SELECT DISTINCT tag FROM public.sql_query_log WHERE tag IS NOT NULL AND btrim(tag) <> '' AND completed_at_utc > NOW() - INTERVAL '7 days' LIMIT 500) s UNION ALL SELECT 'untagged' ORDER BY 1",
+        "includeAll": true,
+        "label": "Tag",
+        "multi": false,
+        "name": "tag",
+        "query": "SELECT tag FROM (SELECT DISTINCT tag FROM public.sql_query_log WHERE tag IS NOT NULL AND btrim(tag) <> '' AND completed_at_utc > NOW() - INTERVAL '7 days' LIMIT 500) s UNION ALL SELECT 'untagged' ORDER BY 1",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "label": "UI request id",
+        "name": "ui_request_id",
+        "options": [{ "selected": true, "text": "", "value": "" }],
+        "query": "",
+        "type": "textbox"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "label": "API request id",
+        "name": "api_request_id",
+        "options": [{ "selected": true, "text": "", "value": "" }],
+        "query": "",
+        "type": "textbox"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "label": "Search SQL",
+        "name": "search",
+        "options": [{ "selected": true, "text": "", "value": "" }],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Stocks · SQL queries",
+  "uid": "stocks-sql-queries",
+  "version": 1,
+  "weekStart": ""
+}
